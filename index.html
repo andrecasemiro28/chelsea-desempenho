@@ -73,14 +73,14 @@ tbody tr:hover{background:#f3f4fc}
 .ptag.GK{background:#fff3d6;color:#8a5a00}.ptag.DEF{background:#e4f3ec;color:#1a7f4e}.ptag.MID{background:#e8eaf8;color:#051495}.ptag.FWD{background:#fde8e7;color:#b42318}
 .ga{font-weight:700;color:var(--blue)}
 .ga.z{color:#b4bcc8;font-weight:500}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
+.avatar{width:36px;height:42px;border-radius:7px;background:var(--soft);display:grid;place-items:center;flex:none;position:relative;overflow:hidden}
 .avatar svg{width:78%;height:78%}
-.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;background:#fff}
 .crest-box{position:relative;width:78px;height:78px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 .crest-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* Player */
 .phead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.phead .avatar{width:72px;height:72px;box-shadow:0 0 0 3px var(--gold)}
+.phead .avatar{width:96px;height:124px;border-radius:12px;box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(2,8,70,.18)}
 .phead h2{margin:0;font-size:34px;line-height:1}
 .phead .meta{color:var(--muted);font-size:13px;margin-top:4px}
 .phead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -370,7 +370,7 @@ async function exportPdf(p){
     const r=Math.min(sz/im.naturalWidth,sz/im.naturalHeight)*(im.id==="crestImg"?1:Math.max(im.naturalWidth,im.naturalHeight)/Math.min(im.naturalWidth,im.naturalHeight));
     const w=im.naturalWidth*r,h=im.naturalHeight*r; g.drawImage(im,(sz-w)/2,im.id==="crestImg"?(sz-h)/2:0,w,h); return c.toDataURL("image/png"); }catch(e){ return null; } };
   const crest=toPng($("#crestImg"),240); if(crest) doc.addImage(crest,"PNG",W-40-64,14,64,64);
-  const ph=toPng(document.querySelector(".phead .avatar img"),240); if(ph){ doc.setFillColor(255,255,255); doc.circle(W-40-64-50,46,30,"F"); doc.addImage(ph,"PNG",W-40-64-78,18,56,56); }
+  const phEl=document.querySelector(".phead .avatar img"); if(phEl&&phEl.complete&&phEl.naturalWidth){ try{ const c=document.createElement("canvas"); c.width=phEl.naturalWidth; c.height=phEl.naturalHeight; c.getContext("2d").drawImage(phEl,0,0); const ph=c.toDataURL("image/png"); const h=72, w=h*c.width/c.height; doc.setFillColor(253,185,19); doc.roundedRect(W-40-64-w-22,8,w+4,h+4,5,5,"F"); doc.addImage(ph,"PNG",W-40-64-w-20,10,w,h); }catch(e){} }
   const s=agg(p); const list=[["minutes"],...POS_KPIS[p.pos]]; let x=40,y=120; const bw=(W-80-30)/4;
   doc.setTextColor(14,23,38);
   list.forEach(([k,lo],i)=>{ const cx=x+(i%4)*(bw+10), cy=y+Math.floor(i/4)*70;
@@ -386,7 +386,7 @@ async function exportPdf(p){
   // tabela jogo a jogo
   const kp=POS_KPIS[p.pos].map(x=>x[0]).slice(0,5); const cols=[t("gw"),t("opp"),t("res"),t("min"),...kp.map(kl)];
   const cwid=(W-80)/cols.length; doc.setFontSize(12); doc.setFont("helvetica","bold"); doc.text(t("log"),40,y); y+=14; doc.setFontSize(7.5);
-  doc.setFillColor(232,234,248); doc.rect(40,y-9,W-80,14,"F"); cols.forEach((c,i)=>doc.text(String(c).slice(0,18),44+i*cwid,y)); doc.setFont("helvetica","normal"); y+=14;
+  doc.setFillColor(232,234,248); doc.rect(40,y-9,W-80,14,"F"); cols.forEach((c,i)=>{ let str=String(c); while(str.length>3&&doc.getTextWidth(str)>cwid-8) str=str.slice(0,-1); if(str!==String(c)) str=str.slice(0,-1).trimEnd()+"."; doc.text(str,44+i*cwid,y); }); doc.setFont("helvetica","normal"); y+=14;
   p.matches.filter(m=>m.gw>=gwFrom&&m.gw<=gwTo).forEach(m=>{ if(y>800){doc.addPage();y=50;}
     const r=[m.gw,`${m.opp} (${m.home?t("home"):t("away")})`,`${m.gf??""}-${m.ga??""}`,Math.round(m.minutes),...kp.map(k=>m.minutes?(DEC.has(k)?(+m[k]).toFixed(2):Math.round(m[k])):"–")];
     r.forEach((c,i)=>doc.text(String(c),44+i*cwid,y)); doc.setDrawColor(238,241,246); doc.line(40,y+4,W-40,y+4); y+=14; });
