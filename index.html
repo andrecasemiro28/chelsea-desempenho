@@ -220,7 +220,7 @@ const initials = n=>n.split(/[\s-]+/).map(w=>w[0]).join("").slice(0,2).toUpperCa
 // Fotos opcionais: o fetch_data.py preenche p.photo quando acha img/jogadores/<slug>.<ext>. Sem foto → camisa.
 function jersey(p){ const lbl = p.number ?? initials(p.name);
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 4 L5 9 L2 17 L8.5 19.5 L10 15.5 L10 36 L30 36 L30 15.5 L31.5 19.5 L38 17 L35 9 L26 4 Q20 8.5 14 4Z" fill="#051495" stroke="#fdb913" stroke-width="1.3" stroke-linejoin="round"/><text x="20" y="28" text-anchor="middle" font-family="Barlow Condensed,Inter,sans-serif" font-weight="700" font-size="${String(lbl).length>2?9:12}" fill="#fff">${esc(lbl)}</text></svg>`; }
-function avatar(p){ const img = p.photo ? `<img src="${esc(p.photo)}" alt="" onerror="this.remove()">` : "";
+function avatar(p){ const img = p.photo ? `<img src="${esc(p.photo)}?v=${esc(DATA.updated)}" alt="" onerror="this.remove()">` : "";
   return `<span class="avatar">${jersey(p)}${img}</span>`; }
 
 function agg(p){
@@ -412,7 +412,7 @@ document.addEventListener("click",e=>{
 $("#gwFrom").onchange=e=>{gwFrom=+e.target.value; if(gwFrom>gwTo){gwTo=gwFrom;gwSelects();} render();};
 $("#gwTo").onchange=e=>{gwTo=+e.target.value; if(gwTo<gwFrom){gwFrom=gwTo;gwSelects();} render();};
 
-fetch("data.json").then(r=>r.json()).then(d=>{
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   DATA=d; gwFrom=1; gwTo=d.last_gw; gwSelects(); setTab("squad");
 });
 // Fora do Claude (rodando no PC): baixa o PDF direto pelo navegador

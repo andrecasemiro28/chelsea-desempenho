@@ -102,6 +102,13 @@ def main():
         "updated": time.strftime("%Y-%m-%d"),
         "players": players,
     }
+    # Se nada mudou desde a última coleta, mantém o arquivo como está
+    if os.path.exists("data.json"):
+        with open("data.json", encoding="utf-8") as f:
+            old = json.load(f)
+        if old.get("players") == players and old.get("last_gw") == out["last_gw"]:
+            print("Sem dados novos.")
+            return
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     print(f"{len(players)} jogadores, até a rodada {out['last_gw']} · {found} com foto")
